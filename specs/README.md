@@ -43,14 +43,9 @@ decided, and by whom, is readable afterwards rather than re-derived.
 | 009 | [Bringing a Money book across](009-money-migration/spec.md) | A pure-C# Jet 4 / MSISAM reader; three levels into two; payee memory; read-only | `Import/Mny`, `Data/Services/MigrationService.cs` |
 | 010 | [Backup and restore](010-backup-and-restore/spec.md) | `.mfbak` holding both halves, checkpointed, verified, pruned; restore before opening | `Data/Security/BackupService.cs`, `Data/Services/BookBackupService.cs` |
 | 011 | [Packaging and release](011-packaging-and-release/spec.md) | One self-contained file, native libraries, no trimming, cross-built from Linux | `build.*`, `Directory.Build.props`, `App/app.manifest` |
-
-## Drafted, not yet built
-
-| # | Spec | The feature, in one line |
-|---|---|---|
 | 020 | [Inline transaction entry at the bottom of the register](020-register-entry-panel/spec.md) | Replace the modal transaction entry form with an inline panel docked to the register, toggled on demand, staying open across consecutive entries, switching between payment/deposit/transfer modes. |
 
-## Gaps — seven built, one part-built
+## Gaps — eight built, one part-built
 
 Ranked by what it costs the user not to have it. The **Build order** column is the sequence
 these should be taken in — by consequence and by what blocks what, not by number.
@@ -66,18 +61,20 @@ these should be taken in — by consequence and by what blocks what, not by numb
 | 018 | [A diagnostics log](018-diagnostics-log/spec.md) | ✅ **built** | **Nothing writes a log.** `Microsoft.Extensions.Logging` is referenced and never called. Two of the three ways an exception can escape are unhooked, and 20+ fire-and-forget calls drop theirs in silence. Raised by a live fault nobody can investigate. |
 | 019 | [In-application help](019-in-application-help/spec.md) | ✅ **built** | **The documentation was unreachable from the application.** No Help, no `F1`, no About — so the written answers to the questions with the worst consequences (the password, the second file, the unencrypted export) sat in a folder no user knew about. |
 
-## Gaps — tabled, no draft yet
+## Gaps — drafted but not yet built
 
-| Gap | What it costs today |
-|---|---|
-| **CSV statement import** | Banks that offer no OFX or QIF cannot be imported at all, so those accounts are hand-entered for ever. The parsing infrastructure exists; only a column-mapping step is missing. |
-| **Cross-account search** | Search is per-register (`002`, FR-015). "Where did I pay that plumber?" needs the user to know the account first — which is exactly what they are trying to find out. |
-| **Attachments and receipts** | No way to keep a receipt or an invoice against a transaction. The memo is the only place, and it is text. |
-| **Tax-line assignment and a tax report** | `Category.IsTaxRelated` is a boolean and nothing maps a category to a tax form line. At tax time the user exports and sorts it themselves. |
-| **Loan and mortgage accounts** | `AccountType.UnsupportedImported` covers these too. No amortization, no principal/interest split, so a mortgage payment is one lump against a category. |
-| **Accessibility conformance** | Charts always ship with a table and status colours are always written out (`008`), which is the substance — but there is no statement of keyboard-only, screen-reader or high-contrast support, and no way to check it without Windows. |
-| **An update path** | A single copyable `.exe` with no updater and nothing that says a new version exists. Every upgrade is a manual file copy — which is also what makes `017` reachable. |
-| **Idle lock / re-prompt** | The book stays open for the whole session. Nothing re-asks for the password, so an unlocked book on an unattended machine is readable. Out of scope in `001` today, deliberately, but unstated as a decision. |
+Ranked by what it costs the user not to have it.
+
+| # | Spec | Build order | The gap, in one line |
+|---|---|---|---|
+| 021 | [CSV statement import](021-csv-statement-import/spec.md) | 1️⃣ **highest priority** | Banks that offer no OFX or QIF cannot be imported at all; a column-mapping wizard lets any CSV be imported. |
+| 022 | [Cross-account search](022-cross-account-search/spec.md) | 2️⃣ | Search is per-register today. "Where did I pay that plumber?" requires knowing the account first — exactly what the user is trying to find out. |
+| 023 | [Attachments and receipts](023-attachments-and-receipts/spec.md) | 3️⃣ | No way to keep a receipt or invoice against a transaction; attach PDFs and images to preserve supporting documents. |
+| 024 | [Tax-line assignment and tax report](024-tax-line-assignment/spec.md) | 4️⃣ | Map categories to tax form lines (1040 Schedule A, etc.) and run a year-to-date tax report by form. |
+| 025 | [Loan and mortgage accounts](025-loan-and-mortgage-accounts/spec.md) | 5️⃣ | Support amortization and principal/interest split for mortgages, car loans, and personal loans. |
+| 026 | [Accessibility conformance](026-accessibility-conformance/spec.md) | 6️⃣ | Audit and fix keyboard navigation, screen reader, and color contrast for WCAG 2.1 AA conformance. |
+| 027 | [An update path](027-update-path/spec.md) | 7️⃣ | Version check on startup, one-click update, and auto-backup before replacing the exe. |
+| 028 | [Idle lock and re-prompt](028-idle-lock-and-re-prompt/spec.md) | 8️⃣ | Lock the book after N minutes of inactivity (default 15); unlock requires password re-entry. |
 
 ## Conventions used here
 
