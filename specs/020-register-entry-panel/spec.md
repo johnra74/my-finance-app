@@ -160,6 +160,16 @@ mode switching and navigation stay in reach.
 - **FR-027**: When editing a reconciled transaction, the panel MUST show a warning and require
   confirmation to unreconcile.
 
+**Layout**
+
+- **FR-028**: The panel MUST be arranged as a paper check stub: mode choice and number/date
+  across the top, the payee line with the amount box at its right, the category (or transfer
+  target) beneath, and the memo with the Save and Cancel actions at the foot.
+- **FR-029**: Payment, Deposit and Transfer MUST be chosen by a visible mode control, one
+  amount box serving all three. Transfer replaces the category with a transfer-target
+  selector; the payee line's label follows the mode ("Pay to the order of", "Received from",
+  "Transfer").
+
 ### Non-functional requirements
 
 - **NFR-001**: Saving and validating a transaction in the panel MUST remain responsive (under

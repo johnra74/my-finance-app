@@ -144,7 +144,8 @@ on Windows; the coverage table below records that honestly rather than claiming 
 | FR-018 | T001 | ✅ fully tested (spec 002 FR-018 preserved) |
 | FR-019 | T006 | ✅ existing validator; ⚠️ **error display needs Windows** |
 | FR-020 | T011 | ⚠️ **keyboard tab order needs a person** |
-| FR-021 | T011 | ⚠️ **keyboard Enter/Escape needs a person** |
+| FR-021 | T011 | ⚠️ **Enter saves and Escape cancels are wired on the panel; the keyboard behaviour itself needs a person on Windows** |
+| FR-028, FR-029 | Layout rework | ⚠️ **built as a check stub with a mode control; the visual check and the Transfer toggle need Windows** |
 | FR-022 | T011 | ⚠️ **needs Windows** |
 | FR-023 | T010 | ⚠️ **needs Windows** |
 | FR-024 | T007 | ⚠️ **prompt interaction needs a person** |

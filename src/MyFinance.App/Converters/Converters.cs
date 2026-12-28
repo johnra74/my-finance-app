@@ -48,6 +48,16 @@ public sealed class ZeroToVisibilityConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>Binds a radio button to an enum: checked when the bound value equals the parameter.</summary>
+public sealed class EnumEqualsConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is not null && value.Equals(parameter);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is true && parameter is not null ? parameter : Binding.DoNothing;
+}
+
 /// <summary>Negates a boolean, for enabling controls while an operation is not running.</summary>
 public sealed class InverseBooleanConverter : IValueConverter
 {

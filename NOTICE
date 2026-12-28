@@ -120,6 +120,7 @@ executable:
   coverlet.collector                  MIT
   Microsoft.NET.Test.Sdk              MIT
   Microsoft.EntityFrameworkCore.Design MIT   (generates migrations; design-time only)
+  System.Security.Cryptography.Pkcs   MIT   (a pinned transitive dependency of the above)
   System.Security.Cryptography.Xml    MIT   (a pinned transitive dependency of the above)
 
 The documentation toolchain — Sphinx and the packages in docs/requirements.txt — is also a

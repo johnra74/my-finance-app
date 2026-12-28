@@ -29,6 +29,7 @@ public partial class RegisterEntryPanelViewModel : ObservableObject
     private int? _editingId;
     private IReadOnlyList<SplitDraft> _splits = [];
     private bool _isReconciled;
+    private bool _transferInbound;
     private CategoryListItem? _suggested;
 
     public RegisterEntryPanelViewModel(
@@ -136,7 +137,7 @@ public partial class RegisterEntryPanelViewModel : ObservableObject
     public bool IsSplit => _splits.Count > 1;
 
     /// <summary>A transfer is not spending, so it takes no category.</summary>
-    public bool IsTransfer => TransferAccount is not null;
+    public bool IsTransfer => Mode == EntryMode.Transfer;
 
     public bool CanPickCategory => !IsSplit && !IsTransfer;
 
@@ -147,7 +148,7 @@ public partial class RegisterEntryPanelViewModel : ObservableObject
         {
             if (IsTransfer)
             {
-                return $"Transfer: {TransferAccount!.Name}";
+                return TransferAccount is null ? "Transfer" : $"Transfer: {TransferAccount.Name}";
             }
 
             return _splits.Count switch
@@ -187,10 +188,13 @@ public partial class RegisterEntryPanelViewModel : ObservableObject
         {
             Mode = EntryMode.Transfer;
             TransferAccount = TransferTargets.FirstOrDefault(a => a.Id == transaction.TransferPeer.AccountId);
+            _transferInbound = !transaction.Amount.IsNegative;
         }
         else
         {
             Mode = transaction.Amount.IsNegative ? EntryMode.Payment : EntryMode.Deposit;
+            TransferAccount = null;
+            _transferInbound = false;
         }
 
         AmountText = transaction.Amount.Abs().ToString("N", CultureInfo.CurrentCulture);
@@ -381,6 +385,12 @@ public partial class RegisterEntryPanelViewModel : ObservableObject
             return;
         }
 
+        if (IsTransfer && TransferAccount is null)
+        {
+            ErrorMessage = "Choose the account to transfer to.";
+            return;
+        }
+
         IReadOnlyList<SplitDraft> splits;
 
         if (IsTransfer)
@@ -458,7 +468,7 @@ public partial class RegisterEntryPanelViewModel : ObservableObject
             return Money.Zero;
         }
 
-        return EntryModeMapper.MapAmount(Mode, amount);
+        return Directed(amount);
     }
 
     private bool TryReadAmount(out Money amount)
@@ -469,9 +479,16 @@ public partial class RegisterEntryPanelViewModel : ObservableObject
             return false;
         }
 
-        amount = EntryModeMapper.MapAmount(Mode, entered);
+        amount = Directed(entered);
         return true;
     }
+
+    /// <summary>
+    /// An edited transfer keeps the direction of its own leg, so an incoming transfer is not flipped
+    /// into an outgoing one on save.
+    /// </summary>
+    private Money Directed(Money entered) =>
+        IsTransfer && _transferInbound ? entered : EntryModeMapper.MapAmount(Mode, entered);
 
     private ClearedStatus ResolveClearedStatus()
     {
@@ -497,6 +514,7 @@ public partial class RegisterEntryPanelViewModel : ObservableObject
         IsCleared = false;
         IsVoid = false;
         _isReconciled = false;
+        _transferInbound = false;
         _splits = [];
         ClearSuggestion();
         OnPropertyChanged(nameof(IsSplit));
@@ -547,6 +565,16 @@ public partial class RegisterEntryPanelViewModel : ObservableObject
 
     partial void OnModeChanged(EntryMode value)
     {
+        if (value == EntryMode.Transfer)
+        {
+            Category = null;
+            _splits = [];
+        }
+        else
+        {
+            TransferAccount = null;
+        }
+
         RefreshCategoryState();
         MarkDirty();
     }
