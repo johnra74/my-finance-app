@@ -56,3 +56,4 @@ src/MyFinance.App/Assets/help.zip
 .claude/.continue.sh
 
 site
+.claude/settings.local.json
